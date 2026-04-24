@@ -1,0 +1,301 @@
+Name: [KAMUSHABE AMPULIRA]
+Track: [JAVASCRIPT]
+Date: [21/04/2026]
+
+
+TASK 1 – Build Database
+
+setup.js code:
+const Database = require('better-sqlite3');
+const db = new Database('nyondo_stock.db');
+
+// Products table
+db.exec(`
+  CREATE TABLE IF NOT EXISTS products (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    description TEXT,
+    price REAL NOT NULL
+  )
+`);
+
+const insert = db.prepare('INSERT INTO products (name, description, price) VALUES (?, ?, ?)');
+const insertAll = db.transaction((rows) => {
+  for (const r of rows) insert.run(...r);
+});
+
+insertAll([
+  ['Cement (bag)', 'Portland cement 50kg bag', 35000],
+  ['Iron Sheet 3m', 'Gauge 30 roofing sheet 3m long', 110000],
+  ['Paint 5L', 'Exterior wall paint white 5L', 60000],
+  ['Nails 1kg', 'Common wire nails 1kg pack', 12000],
+  ['Timber 2x4', 'Pine timber plank 2x4 per metre', 25000],
+]);
+
+// Users table
+db.exec(`
+  CREATE TABLE IF NOT EXISTS users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    username TEXT NOT NULL,
+    password TEXT NOT NULL,
+    role TEXT DEFAULT 'attendant'
+  )
+`);
+
+const insertUser = db.prepare('INSERT OR IGNORE INTO users (username, password, role) VALUES (?, ?, ?)');
+const insertUsersAll = db.transaction((rows) => {
+  for (const r of rows) insertUser.run(...r);
+});
+
+insertUsersAll([
+  ['admin', 'admin123', 'admin'],
+  ['fatuma', 'pass456', 'attendant'],
+  ['wasswa', 'pass789', 'manager'],
+]);
+
+console.log('Products:');
+console.log(db.prepare('SELECT * FROM products').all());
+console.log('Users:');
+console.log(db.prepare('SELECT * FROM users').all());
+
+CREATE TABLE products:
+CREATE TABLE IF NOT EXISTS products (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  description TEXT,
+  price REAL NOT NULL
+)
+
+INSERT statement (parameterized):
+INSERT INTO products (name, description, price) VALUES (?, ?, ?)
+
+SELECT * output (Products):
+[
+  { id: 1, name: 'Cement (bag)', description: 'Portland cement 50kg bag', price: 35000 },
+  { id: 2, name: 'Iron Sheet 3m', description: 'Gauge 30 roofing sheet 3m long', price: 110000 },
+  { id: 3, name: 'Paint 5L', description: 'Exterior wall paint white 5L', price: 60000 },
+  { id: 4, name: 'Nails 1kg', description: 'Common wire nails 1kg pack', price: 12000 },
+  { id: 5, name: 'Timber 2x4', description: 'Pine timber plank 2x4 per metre', price: 25000 }
+]
+
+SELECT * output (Users):
+[
+  { id: 1, username: 'admin', password: 'admin123', role: 'admin' },
+  { id: 2, username: 'fatuma', password: 'pass456', role: 'attendant' },
+  { id: 3, username: 'wasswa', password: 'pass789', role: 'manager' }
+]
+
+Screenshot: screenshots/task1.png
+
+
+TASK 2 – Queries
+
+Query A: SELECT * FROM products
+Output:
+[
+  { id: 1, name: 'Cement (bag)', description: 'Portland cement 50kg bag', price: 35000 },
+  { id: 2, name: 'Iron Sheet 3m', description: 'Gauge 30 roofing sheet 3m long', price: 110000 },
+  { id: 3, name: 'Paint 5L', description: 'Exterior wall paint white 5L', price: 60000 },
+  { id: 4, name: 'Nails 1kg', description: 'Common wire nails 1kg pack', price: 12000 },
+  { id: 5, name: 'Timber 2x4', description: 'Pine timber plank 2x4 per metre', price: 25000 },
+  { id: 6, name: 'Cement (bag)', description: 'Portland cement 50kg bag', price: 35000 },
+  { id: 7, name: 'Iron Sheet 3m', description: 'Gauge 30 roofing sheet 3m long', price: 110000 },
+  { id: 8, name: 'Paint 5L', description: 'Exterior wall paint white 5L', price: 60000 },
+  { id: 9, name: 'Nails 1kg', description: 'Common wire nails 1kg pack', price: 12000 },
+  { id: 10, name: 'Timber 2x4', description: 'Pine timber plank 2x4 per metre', price: 25000 }
+]
+
+Query B: SELECT name, price FROM products
+Output:
+[
+  { name: 'Cement (bag)', price: 35000 },
+  { name: 'Iron Sheet 3m', price: 110000 },
+  { name: 'Paint 5L', price: 60000 },
+  { name: 'Nails 1kg', price: 12000 },
+  { name: 'Timber 2x4', price: 25000 },
+  { name: 'Cement (bag)', price: 35000 },
+  { name: 'Iron Sheet 3m', price: 110000 },
+  { name: 'Paint 5L', price: 60000 },
+  { name: 'Nails 1kg', price: 12000 },
+  { name: 'Timber 2x4', price: 25000 }
+]
+
+Query C: SELECT * FROM products WHERE id = 3
+Output:
+{ id: 3, name: 'Paint 5L', description: 'Exterior wall paint white 5L', price: 60000 }
+
+Query D: SELECT * FROM products WHERE name LIKE '%sheet%'
+Output:
+[
+  { id: 2, name: 'Iron Sheet 3m', description: 'Gauge 30 roofing sheet 3m long', price: 110000 },
+  { id: 7, name: 'Iron Sheet 3m', description: 'Gauge 30 roofing sheet 3m long', price: 110000 }
+]
+
+Query E: SELECT * FROM products ORDER BY price DESC
+Output:
+[
+  { id: 2, name: 'Iron Sheet 3m', description: 'Gauge 30 roofing sheet 3m long', price: 110000 },
+  { id: 7, name: 'Iron Sheet 3m', description: 'Gauge 30 roofing sheet 3m long', price: 110000 },
+  { id: 3, name: 'Paint 5L', description: 'Exterior wall paint white 5L', price: 60000 },
+  { id: 8, name: 'Paint 5L', description: 'Exterior wall paint white 5L', price: 60000 },
+  { id: 1, name: 'Cement (bag)', description: 'Portland cement 50kg bag', price: 35000 },
+  { id: 6, name: 'Cement (bag)', description: 'Portland cement 50kg bag', price: 35000 },
+  { id: 5, name: 'Timber 2x4', description: 'Pine timber plank 2x4 per metre', price: 25000 },
+  { id: 10, name: 'Timber 2x4', description: 'Pine timber plank 2x4 per metre', price: 25000 },
+  { id: 4, name: 'Nails 1kg', description: 'Common wire nails 1kg pack', price: 12000 },
+  { id: 9, name: 'Nails 1kg', description: 'Common wire nails 1kg pack', price: 12000 }
+]
+
+Query F: SELECT * FROM products ORDER BY price DESC LIMIT 2
+Output:
+[
+  { id: 2, name: 'Iron Sheet 3m', description: 'Gauge 30 roofing sheet 3m long', price: 110000 },
+  { id: 7, name: 'Iron Sheet 3m', description: 'Gauge 30 roofing sheet 3m long', price: 110000 }
+]
+
+Query G: UPDATE products SET price = 38000 WHERE id = 1; then SELECT * WHERE id = 1
+Output:
+{ id: 1, name: 'Cement (bag)', description: 'Portland cement 50kg bag', price: 38000 }
+
+Screenshot: screenshots/task2.png
+
+TASK 3 – Vulnerable Attacks
+
+vulnerable.js code:
+const Database = require('better-sqlite3');
+const db = new Database('nyondo_stock.db');
+
+function searchProduct(name) {
+  const query = `SELECT * FROM products WHERE name LIKE '%${name}%'`;
+  console.log('Query:', query);
+  const rows = db.prepare(query).all();
+  console.log('Result:', rows, '\n');
+  return rows;
+}
+
+function login(username, password) {
+  const query = `SELECT * FROM users WHERE username='${username}' AND password='${password}'`;
+  console.log('Query:', query);
+  const row = db.prepare(query).get();
+  console.log('Result:', row, '\n');
+  return row;
+}
+
+console.log('Attack 1: Dump all products');
+searchProduct("' OR 1=1--");
+
+console.log('Attack 2: Login bypass');
+login("admin'--", 'anything');
+
+console.log('Attack 3: Always true login');
+login("' OR '1'='1", "' OR '1'='1");
+
+console.log('Attack 4: UNION attack');
+searchProduct("' UNION SELECT id, username, password, role FROM users--");
+
+Attack 1: ' OR 1=1--
+Query: SELECT * FROM products WHERE name LIKE '%' OR 1=1--%'
+Result: [all 10 products returned]
+Why it worked: The input breaks out of the string and adds OR 1=1 which is always true, bypassing the WHERE condition. The double dash comments out the rest of the query.
+
+Attack 2: admin'--
+Query: SELECT * FROM users WHERE username='admin'--' AND password='anything'
+Result: { id: 1, username: 'admin', password: 'admin123', role: 'admin' }
+Why: The -- comments out the password check, so the query only verifies the username.
+
+Attack 3: ' OR '1'='1 for both fields
+Query: SELECT * FROM users WHERE username='' OR '1'='1' AND password='' OR '1'='1'
+Result: { id: 1, username: 'admin', password: 'admin123', role: 'admin' }
+Why: OR '1'='1' makes the condition always true, returning the first user without needing valid credentials.
+
+Attack 4: UNION attack
+Query: SELECT * FROM products WHERE name LIKE '%' UNION SELECT id, username, password, role FROM users--%'
+Result: [products and users interleaved, exposing usernames/passwords/roles]
+Why: The UNION adds a second query that returns the users table, allowing the attacker to steal credentials through the search box.
+
+Screenshots: task3_attack1.png, task3_attack2.png, task3_attack3.png, task3_attack4.png
+
+
+TASK 4 – Secure Version
+
+secure.js code:
+const Database = require('better-sqlite3');
+const db = new Database('nyondo_stock.db');
+
+function searchProductSafe(name) {
+  const query = 'SELECT * FROM products WHERE name LIKE ?';
+  const rows = db.prepare(query).all(`%${name}%`);
+  return rows;
+}
+
+function loginSafe(username, password) {
+  const query = 'SELECT * FROM users WHERE username = ? AND password = ?';
+  const row = db.prepare(query).get(username, password);
+  return row;
+}
+
+console.log('Test 1:', searchProductSafe("' OR 1=1--"));
+console.log('Test 2:', searchProductSafe("' UNION SELECT id,username,password,role FROM users--"));
+console.log('Test 3:', loginSafe("admin'--", 'anything'));
+console.log('Test 4:', loginSafe("' OR '1'='1", "' OR '1'='1"));
+
+Test outputs:
+Test 1: []
+Test 2: []
+Test 3: undefined
+Test 4: null
+
+Explanation (why ? prevents injection):
+Parameterized queries separate the SQL structure from the user data. The database treats placeholders (?) as data placeholders only, never as executable SQL. Even if an attacker types malicious SQL, it is treated as a literal string and cannot alter the query's logic. In contrast, f-strings or template literals embed input directly into the SQL string, allowing attackers to inject code.
+
+Screenshot: screenshots/task4.png
+
+
+TASK 5 – Input Validation
+
+Updated secure.js with validation:
+const Database = require('better-sqlite3');
+const db = new Database('nyondo_stock.db');
+
+function searchProductSafe(name) {
+  if (typeof name !== 'string' || name.length < 2) {
+    console.log('Error: name must be a string of at least 2 characters');
+    return null;
+  }
+  if (/[<>;]/.test(name)) {
+    console.log('Error: name contains forbidden characters (< > ;)');
+    return null;
+  }
+  const query = 'SELECT * FROM products WHERE name LIKE ?';
+  return db.prepare(query).all(`%${name}%`);
+}
+
+function loginSafe(username, password) {
+  if (typeof username !== 'string' || username.trim() === '') {
+    console.log('Error: username must be a non‑empty string');
+    return null;
+  }
+  if (/\s/.test(username)) {
+    console.log('Error: username cannot contain spaces');
+    return null;
+  }
+  if (typeof password !== 'string' || password.length < 6) {
+    console.log('Error: password must be at least 6 characters');
+    return null;
+  }
+  const query = 'SELECT * FROM users WHERE username = ? AND password = ?';
+  return db.prepare(query).get(username, password);
+}
+
+// Validation test outputs
+searchProductSafe("cement"): [
+  { id: 1, name: 'Cement (bag)', description: 'Portland cement 50kg bag', price: 38000 },
+  { id: 6, name: 'Cement (bag)', description: 'Portland cement 50kg bag', price: 35000 }
+]
+searchProductSafe(""): Error + null
+searchProductSafe("<script>"): Error + null
+loginSafe("admin", "admin123"): { id: 1, username: 'admin', password: 'admin123', role: 'admin' }
+loginSafe("admin", "ab"): Error + null
+loginSafe("ad min", "pass123"): Error + null
+
+Screenshot: screenshots/task5.png
